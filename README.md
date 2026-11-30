@@ -13,7 +13,7 @@ docker build -f Containerfile -t query .
 Run it, giving the SPARQL endpoint to query:
 
 ```sh
-docker run -p 8080:8080 -e NamedQuery__SparqlEndpoint=https://example.org/sparql query
+docker run -p 8080:8080 -e NamedQuery__SparqlEndpoint=http://host.docker.internal:3030/sparql query
 ```
 
 
