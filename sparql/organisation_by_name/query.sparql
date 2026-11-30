@@ -1,0 +1,15 @@
+BASE <https://id.volunteeringdata.io/>
+PREFIX : <https://ns.volunteeringdata.io/>
+PREFIX text: <http://jena.apache.org/text#>
+
+CONSTRUCT {
+    ?organisation
+        a :Organisation ;
+        :organisationName ?organisation_name ;
+        :indexMatchingScore ?score ;
+    .
+}
+WHERE {
+    (?organisation ?score ?value) text:query (:organisationName $name) .
+    ?organisation :organisationName ?organisation_name .
+}

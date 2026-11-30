@@ -1,0 +1,21 @@
+BASE <https://id.volunteeringdata.io/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+PREFIX language: <http://publications.europa.eu/resource/authority/language/>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX sh: <http://www.w3.org/ns/shacl#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX time: <http://www.w3.org/2006/time#>
+PREFIX vann: <http://purl.org/vocab/vann/>
+PREFIX volunteering: <https://ns.volunteeringdata.io/>
+
+CONSTRUCT {
+    ?s ?p ?o .
+}
+WHERE {
+    BIND(IRI($graph) AS ?g)
+    GRAPH ?g {
+        ?s ?p ?o .
+    }
+}

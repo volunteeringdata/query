@@ -1,0 +1,293 @@
+PREFIX : <http://example.org/namedquery/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+[
+    :name "OpenVolunteering Hackathon API" ;
+    :description "Volunteering activities and organisations in the UK; start with search or activity_by_location" ;
+    :endpoint
+        [
+            :path "activity" ;
+            :sparql "./sparql/activity/query.sparql"^^xsd:anyURI ;
+            :frame "./sparql/activity/frame.jsonld"^^xsd:anyURI ;
+            :name "All activities" ;
+            :description "List of volunteering activity identifiers and their labels" ;
+        ],
+        [
+            :path "activity_all" ;
+            :sparql "./sparql/activity_all/query.sparql"^^xsd:anyURI ;
+            :frame "./sparql/activity_all/frame.jsonld"^^xsd:anyURI ;
+            :name "All activities data" ;
+            :description "List of all volunteering activities with all available details, that is, all the data associated with volunteering activities" ;
+        ],
+        [
+            :path "activity_by_id" ;
+            :sparql "./sparql/activity_by_id/query.sparql"^^xsd:anyURI ;
+            :frame "./sparql/activity_by_id/frame.jsonld"^^xsd:anyURI ;
+            :name "Specific identified activity with details" ;
+            :description "A single volunteering activity with all available details" ;
+            :parameter [
+                :name "id" ;
+                :description "The identifier of the activity to retrieve. Should be the local part of the full URI of the activity. E.g. for an activity with URI http://example.com/1234, use just the last part: 1234" ;
+                :example "68f792b0bf48f6d5969d0ead" ;
+            ] ;
+        ],
+        [
+            :path "activity_by_location" ;
+            :sparql "./sparql/activity_by_location/query.sparql"^^xsd:anyURI ;
+            :frame "./sparql/activity_by_location/frame.jsonld"^^xsd:anyURI ;
+            :name "Activities near location" ;
+            :description "List of volunteering activities with sessions that are located within a certain distance from a certain geographical point" ;
+            :parameter [
+                :name "lat" ;
+                :description "The latitude of the point to search around" ;
+                :datatype xsd:double ;
+                :example "51.509" ;
+            ] ;
+            :parameter [
+                :name "lon" ;
+                :description "The longitude of the point to search around" ;
+                :datatype xsd:double ;
+                :example "-0.118" ;
+            ] ;
+            :parameter [
+                :name "distance" ;
+                :description "The distance radius from the search location in which to search (in metres)" ;
+                :datatype xsd:integer ;
+                :example "1000" ;
+            ] ;
+        ],
+        [
+            :path "activity_by_location_list" ;
+            :sparql "./sparql/activity_by_location_list/query.sparql"^^xsd:anyURI ;
+            :name "Activity list near location" ;
+            :description "Simple list of volunteering activities with sessions that are located within a certain distance from a certain geographical point, closest first, with one row per session" ;
+            :parameter [
+                :name "lat" ;
+                :description "The latitude of the point to search around" ;
+                :datatype xsd:double ;
+                :example "51.509" ;
+            ] ;
+            :parameter [
+                :name "lon" ;
+                :description "The longitude of the point to search around" ;
+                :datatype xsd:double ;
+                :example "-0.118" ;
+            ] ;
+            :parameter [
+                :name "distance" ;
+                :description "The distance radius from the search location in which to search (in metres)" ;
+                :datatype xsd:integer ;
+                :example "1000" ;
+            ] ;
+        ],
+        [
+            :path "activity_by_location_list_details" ;
+            :sparql "./sparql/activity_by_location_list_details/query.sparql"^^xsd:anyURI ;
+            :name "Activity list near location with causes" ;
+            :description "Simple list of volunteering activities with sessions that are located within a certain distance from a certain geographical point, closest first, with one row per location and the causes of the organisation" ;
+            :parameter [
+                :name "lat" ;
+                :description "The latitude of the point to search around" ;
+                :datatype xsd:double ;
+                :example "51.509" ;
+            ] ;
+            :parameter [
+                :name "lon" ;
+                :description "The longitude of the point to search around" ;
+                :datatype xsd:double ;
+                :example "-0.118" ;
+            ] ;
+            :parameter [
+                :name "distance" ;
+                :description "The distance radius from the search location in which to search (in metres)" ;
+                :datatype xsd:integer ;
+                :example "1000" ;
+            ] ;
+        ],
+        [
+            :path "activity_by_la" ;
+            :sparql "./sparql/activity_by_la/query.sparql"^^xsd:anyURI ;
+            :frame "./sparql/activity_by_la/frame.jsonld"^^xsd:anyURI ;
+            :name "Activities in local authority" ;
+            :description "List of volunteering activities with sessions located within the boundary of a Scottish local authority (council area)" ;
+            :parameter [
+                :name "la" ;
+                :description "The local authority to search in. Should be the local part of the local authority identifier. E.g. for https://ns.volunteeringdata.io/Midlothian, use just the last part: Midlothian" ;
+                :example "Midlothian" ;
+            ] ;
+        ],
+        [
+            :path "activity_by_name" ;
+            :sparql "./sparql/activity_by_name/query.sparql"^^xsd:anyURI ;
+            :frame "./sparql/activity_by_name/frame.jsonld"^^xsd:anyURI ;
+            :name "Activities with matching names" ;
+            :description "List of volunteering activities whose label matches the given name" ;
+            :parameter [
+                :name "name" ;
+                :description "The search query to match activity labels against. A Lucene query string." ;
+                :example "Childbirth" ;
+            ] ;
+        ],
+        [
+            :path "activity_count" ;
+            :sparql "./sparql/activity_count/query.sparql"^^xsd:anyURI ;
+            :name "Activity count" ;
+            :description "Number of volunteering activities in the system" ;
+        ],
+        [
+            :path "activity_list" ;
+            :sparql "./sparql/activity_list/query.sparql"^^xsd:anyURI ;
+            :name "Activity list" ;
+            :description "Simple list of all volunteering activity identifiers" ;
+        ],
+        [
+            :path "activity_search" ;
+            :sparql "./sparql/activity_search/query.sparql"^^xsd:anyURI ;
+            :name "Activity search" ;
+            :description "List of identifiers and labels of activity whose label or description match the given search query, sorted by descending order of relevance" ;
+            :parameter [
+                :name "query" ;
+                :description "The search query to match activities against. A Lucene query string." ;
+                :example "biodiversity" ;
+            ] ;
+        ],
+        [
+            :path "cause" ;
+            :sparql "./sparql/cause/query.sparql"^^xsd:anyURI ;
+            :frame "./sparql/cause/frame.jsonld"^^xsd:anyURI ;
+            :name "Cause" ;
+            :description "List of charitable causes that can be linked to volunteering activities and volunteer involving organisations" ;
+        ],
+        [
+            :path "croissant" ;
+            :sparql "./sparql/croissant/query.sparql"^^xsd:anyURI ;
+            :frame "./sparql/croissant/frame.jsonld"^^xsd:anyURI ;
+            :name "Croissant" ;
+            :description "MLCommons Croissant description of the API endpoints as a machine learning dataset. Request it as JSON (or JSON-LD) to get a Croissant 1.0 JSON-LD document." ;
+        ],
+        [
+            :path "describe" ;
+            :sparql "./sparql/describe/query.sparql"^^xsd:anyURI ;
+            :frame "./sparql/describe/frame.jsonld"^^xsd:anyURI ;
+            :name "Describe resource" ;
+            :description "Gives a concise bounded description of a single identified thing, that is, all the details attached to one identifier, without traversing to details of other linked identifiers" ;
+            :parameter [
+                :name "id" ;
+                :description "The identifier of something in the system" ;
+                :example "68f5406090268edd4a86435a" ;
+            ] ;
+        ],
+        [
+            :path "graph" ;
+            :sparql "./sparql/graph/query.sparql"^^xsd:anyURI ;
+            :frame "./sparql/graph/frame.jsonld"^^xsd:anyURI ;
+            :name "Retrieve graph" ;
+            :description "Gives all the triples in a single named graph." ;
+            :parameter [
+                :name "graph" ;
+                :description "The identifier of a named graph" ;
+                :example "https://ns.volunteeringdata.io/0.1.0" ;
+            ] ;
+        ],
+        [
+            :path "organisation" ;
+            :sparql "./sparql/organisation/query.sparql"^^xsd:anyURI ;
+            :frame "./sparql/organisation/frame.jsonld"^^xsd:anyURI ;
+            :name "Organisation by identifier" ;
+            :description "Gives details about an organisation" ;
+            :parameter [
+                :name "id" ;
+                :description "The identifier of the organisation to retrieve. Can be the local part or the full URI of the organisation. E.g. for an organisation with URI http://example.com/1234, use just the last part: 1234" ;
+                :example "684059665d271835a2253c9d" ;
+            ] ;
+        ],
+        [
+            :path "organisation_all" ;
+            :sparql "./sparql/organisation_all/query.sparql"^^xsd:anyURI ;
+            :frame "./sparql/organisation/frame.jsonld"^^xsd:anyURI ;
+            :name "All organisations data" ;
+            :description "List of all volunteer-involving organisations with all available details" ;
+        ],
+        [
+            :path "organisations" ;
+            :sparql "./sparql/organisations/query.sparql"^^xsd:anyURI ;
+            :frame "./sparql/organisations/frame.jsonld"^^xsd:anyURI ;
+            :name "All organisations" ;
+            :description "List of volunteer-involving organisations identifiers and their activities identifier and title" ;
+        ],
+        [
+            :path "organisation_by_name" ;
+            :sparql "./sparql/organisation_by_name/query.sparql"^^xsd:anyURI ;
+            :frame "./sparql/organisation_by_name/frame.jsonld"^^xsd:anyURI ;
+            :name "Organisation by name" ;
+            :description "List of volunteering involving organisations whose label matches the given name" ;
+            :parameter [
+                :name "name" ;
+                :description "The name of the organisation to find" ;
+                :example "green~" ;
+            ] ;
+        ],
+        [
+            :path "organisation_count" ;
+            :sparql "./sparql/organisation_count/query.sparql"^^xsd:anyURI ;
+            :name "Count of organisations" ;
+            :description "Number of volunteering involving organisations in the system" ;
+        ],
+        [
+            :path "organisation_list" ;
+            :sparql "./sparql/organisation_list/query.sparql"^^xsd:anyURI ;
+            :name "List of all organisations" ;
+            :description "Simple list of all volunteer involving organisations identifiers" ;
+        ],
+        [
+            :path "organisation_search" ;
+            :sparql "./sparql/organisation_search/query.sparql"^^xsd:anyURI ;
+            :name "Organisation search" ;
+            :description "List of identifiers and labels of organisations whose label, description or purpose match the given search query, sorted by descending order of relevance" ;
+            :parameter [
+                :name "query" ;
+                :description "The query to search organisations by" ;
+                :example "network" ;
+            ] ;
+        ],
+        [
+            :path "requirement" ;
+            :sparql "./sparql/requirement/query.sparql"^^xsd:anyURI ;
+            :frame "./sparql/requirement/frame.jsonld"^^xsd:anyURI ;
+            :name "Requirement" ;
+            :description "List of requirements that can be linked to volunteering activities and volunteer involving organisations" ;
+        ],
+        [
+            :path "schema" ;
+            :sparql "./sparql/schema/query.sparql"^^xsd:anyURI ;
+            :frame "./sparql/schema/frame.jsonld"^^xsd:anyURI ;
+            :name "Schema" ;
+            :description "The Volunteering and Social Action Data Model / Ontology. A vocabulary to describe volunteering activities, volunteer-involving organisations and volunteering management systems." ;
+        ],
+        [
+            :path "taxonomy" ;
+            :sparql "./sparql/taxonomy/query.sparql"^^xsd:anyURI ;
+            :frame "./sparql/taxonomy/frame.jsonld"^^xsd:anyURI ;
+            :name "Taxonomy" ;
+            :description "Categories and concepts related to volunteering activities." ;
+        ],
+        [
+            :path "search" ;
+            :sparql "./sparql/search/query.sparql"^^xsd:anyURI ;
+            :frame "./sparql/search/frame.jsonld"^^xsd:anyURI ;
+            :name "Search" ;
+            :description "Free text search in activities and organisations" ;
+            :parameter [
+                :name "activityQuery" ;
+                :description "The search query for activities" ;
+                :datatype xsd:string ;
+                :example "training" ;
+            ] ;
+            :parameter [
+                :name "organisationQuery" ;
+                :description "The search query for organisations" ;
+                :datatype xsd:string ;
+                :example "community" ;
+            ] ;
+        ] ;
+] .

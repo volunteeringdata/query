@@ -1,0 +1,43 @@
+BASE                    <https://id.volunteeringdata.io/>
+
+PREFIX id:              <https://id.volunteeringdata.io/>
+PREFIX :                <https://ns.volunteeringdata.io/>
+
+PREFIX units:           <http://www.opengis.net/def/uom/OGC/1.0/>
+PREFIX spatial:         <http://jena.apache.org/spatial#>
+PREFIX spatialF:        <http://jena.apache.org/function/spatial#>
+prefix xsd:             <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?activity_id ?activity_name ?activity_latitude ?activity_longitude ?activity_description ?organisation_name ?organisation_description (xsd:integer(?activity_distance_from_search_location) as ?activity_distance_from_search_location_in_metres) (GROUP_CONCAT(DISTINCT ?organisation_cause;SEPARATOR="; ") as ?organisation_causes) {
+    # Locations within the search distance, found with the spatial index
+    ?location spatial:nearby ($lat $lon $distance units:metre) .
+
+    ?location
+        :latitude ?activity_latitude ;
+        :longitude ?activity_longitude ;
+    .
+
+    BIND(
+        spatialF:distance(
+            spatialF:convertLatLon(?activity_latitude, ?activity_longitude),
+            spatialF:convertLatLon($lat, $lon),
+            units:metre
+        ) AS ?activity_distance_from_search_location
+    )
+
+    ?session
+        :location ?location ;
+    .
+
+    ?activity_id
+        :session ?session ;
+        :title ?activity_name ;
+        :description ?activity_description ;
+        :organisation/:name ?organisation_name ;
+    .
+
+    OPTIONAL { ?activity_id :organisation/:description ?organisation_description . }
+    OPTIONAL { ?activity_id :organisation/:cause/:label ?organisation_cause . }
+}
+GROUP BY ?activity_id ?activity_name ?activity_latitude ?activity_longitude ?activity_description ?organisation_name ?activity_distance_from_search_location ?organisation_description
+ORDER BY ?activity_distance_from_search_location

@@ -1,0 +1,10 @@
+BASE <https://id.volunteeringdata.io/>
+PREFIX : <https://ns.volunteeringdata.io/>
+
+CONSTRUCT {
+    <Activities> :activities ?activity .
+    ?activity :label ?activityLabel .
+}
+WHERE {
+    ?activity :title ?activityLabel .
+}

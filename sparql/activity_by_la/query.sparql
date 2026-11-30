@@ -1,0 +1,198 @@
+BASE                    <https://id.volunteeringdata.io/>
+
+PREFIX id:              <https://id.volunteeringdata.io/>
+PREFIX :                <https://ns.volunteeringdata.io/>
+
+PREFIX skos:            <http://www.w3.org/2004/02/skos/core#>
+PREFIX rdfs:            <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX geo:             <http://www.opengis.net/ont/geosparql#>
+PREFIX geof:            <http://www.opengis.net/def/function/geosparql/>
+PREFIX spatial:         <http://jena.apache.org/spatial#>
+PREFIX spatialF:        <http://jena.apache.org/function/spatial#>
+prefix xsd:             <http://www.w3.org/2001/XMLSchema#>
+
+
+CONSTRUCT {
+    <Activities> :activities ?activity .
+
+    ?activity
+        a :Activity ;
+        :title ?activity_title ;
+        :description ?activity_description ;
+        :requiresEmergencyParticipation ?activity_requires_emergency_participation ;
+        :organisation ?organisation ;
+        :session ?session ;
+        :role ?role ;
+    .
+
+    ?organisation
+        a :Organisation ;
+        :name ?organisation_name ;
+        :description ?organisation_description ;
+        :website ?organisation_website ;
+        :charityNumber ?organisation_charity_number ;
+        :image ?organisation_image ;
+        :cause ?cause ;
+    .
+
+    ?cause
+        a :Cause ;
+        :label ?cause_label ;
+    .
+
+    ?session
+        a :Session ;
+        :location ?location ;
+        :time ?time ;
+    .
+
+    ?location
+        a :Location ;
+        :name ?location_name ;
+        :address ?location_address ;
+        :latitude ?activity_latitude ;
+        :longitude ?activity_longitude ;
+    .
+
+    ?time 
+        a :Time ;
+        :label ?time_label ;
+    .
+
+    ?role
+        a :Role ;
+        :title ?role_title ;
+        :description ?role_description ;
+        :allowsRemoteParticipation ?role_allows_remote_participation ;
+        :applyLink ?role_apply_link ;
+        :requirement ?requirement ;
+    .
+
+    ?requirement
+        a :Requirement ;
+        :label ?requirement_label ;
+    .
+
+    ?skill
+         a :Skill ;
+         :label ?skill_label ;
+    .
+}
+WHERE
+{
+    # Step 1: find the activities with sessions in the local authority.
+    {
+        SELECT DISTINCT ?activity
+        WHERE
+        {
+            # The local authority, identified by the local part of its IRI, e.g. Midlothian
+            BIND(IRI(CONCAT(STR(:), $la)) AS ?local_authority)
+
+            ?local_authority
+                skos:broader :ScotlandLocalAuthority ;
+                :geometry/geo:asWKT ?local_authority_area ;
+            .
+
+            # Locations in the bounding box of the local authority, found with the spatial index
+            BIND(geof:envelope(?local_authority_area) AS ?local_authority_box)
+
+            ?location spatial:withinBoxGeom (?local_authority_box) .
+
+            ?location
+                :latitude ?activity_latitude ;
+                :longitude ?activity_longitude ;
+            .
+
+            # Of those, the locations in the local authority itself
+            FILTER(geof:sfWithin(spatialF:convertLatLon(?activity_latitude, ?activity_longitude), ?local_authority_area))
+
+            ?session :location ?location .
+
+            ?activity
+                :session ?session ;
+                :title [] ;
+                :organisation/:name [] ;
+            .
+        }
+    }
+
+    # Step 2: add the details of those activities.
+    # Each branch starts from ?activity only, so that Jena runs the UNION once per activity,
+    # and details only add rows rather than multiply them.
+    {
+        ?activity
+            :title ?activity_title ;
+            :organisation ?organisation ;
+        .
+
+        ?organisation :name ?organisation_name .
+
+        OPTIONAL { ?activity :description ?activity_description . }
+        OPTIONAL { ?activity :requiresEmergencyParticipation ?activity_requires_emergency_participation . }
+    }
+    UNION
+    {
+        # The sessions in the local authority
+        ?activity :session ?session .
+
+        ?session :location ?location .
+
+        ?location
+            :latitude ?activity_latitude ;
+            :longitude ?activity_longitude ;
+        .
+
+        ?session_local_authority
+            skos:broader :ScotlandLocalAuthority ;
+            :geometry/geo:asWKT ?session_local_authority_area ;
+        .
+
+        FILTER(STR(?session_local_authority) = CONCAT(STR(:), $la))
+        FILTER(geof:sfWithin(spatialF:convertLatLon(?activity_latitude, ?activity_longitude), ?session_local_authority_area))
+
+        OPTIONAL { ?location :name ?location_name . }
+        OPTIONAL { ?location :address ?location_address . }
+
+        OPTIONAL {
+            ?session :time ?time .
+
+            OPTIONAL { ?time rdfs:label ?time_label . }
+        }
+    }
+    UNION
+    {
+        ?activity :organisation ?organisation .
+
+        OPTIONAL { ?organisation :description ?organisation_description . }
+        OPTIONAL { ?organisation :website ?organisation_website . }
+        OPTIONAL { ?organisation :charityNumber ?organisation_charity_number . }
+        OPTIONAL { ?organisation :organisationImage ?organisation_image . }
+    }
+    UNION
+    {
+        ?activity :organisation ?organisation .
+        ?organisation :cause ?cause .
+        ?cause skos:prefLabel ?cause_label .
+    }
+    UNION
+    {
+        ?activity :role ?role .
+
+        OPTIONAL { ?role :title ?role_title . }
+        OPTIONAL { ?role :description ?role_description . }
+        OPTIONAL { ?role :allowsRemoteParticipation ?role_allows_remote_participation . }
+        OPTIONAL { ?role :applyLink ?role_apply_link . }
+    }
+    UNION
+    {
+        ?activity :role ?role .
+        ?role :requirement ?requirement .
+        ?requirement skos:prefLabel ?requirement_label .
+    }
+    UNION
+    {
+        ?activity :role ?role .
+        ?role :skill ?skill .
+        ?skill skos:prefLabel ?skill_label .
+    }
+}

@@ -1,0 +1,7 @@
+BASE <https://id.volunteeringdata.io/>
+PREFIX : <https://ns.volunteeringdata.io/>
+
+SELECT (COUNT(*) as ?activity_count)
+WHERE {
+    ?activity a :Activity .
+}

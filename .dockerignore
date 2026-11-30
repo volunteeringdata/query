@@ -1,0 +1,4 @@
+# Send only what the Containerfile uses: manifest.ttl and sparql.
+*
+!manifest.ttl
+!sparql/

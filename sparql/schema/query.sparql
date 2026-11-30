@@ -1,0 +1,12 @@
+# Volunteering vocabulary
+#
+# The ontology and its taxonomies, loaded into their own named graph when the knowledge graph is built.
+
+CONSTRUCT {
+    ?subject ?predicate ?object .
+}
+WHERE {
+    GRAPH <https://ns.volunteeringdata.io/0.1.0> {
+        ?subject ?predicate ?object .
+    }
+}

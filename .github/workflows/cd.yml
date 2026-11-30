@@ -1,0 +1,62 @@
+name: Publish Named Query API to container registries
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read # Required for actions/checkout
+      packages: write # Required for publishing to GitHub Container Registry
+
+    strategy:
+      fail-fast: false # A failing registry doesn't cancel pushes to others
+      matrix:
+        # One entry per registry to publish to.
+        #   registry:         registry host to log in to
+        #   image:            image name to push (without tag)
+        #   username:         username, or
+        #   username_secret:  name of the secret holding the username
+        #   password_secret:  name of the secret holding the password or token
+        include:
+          - registry: ghcr.io
+            image: ghcr.io/${{ github.repository_owner }}/query
+            username: ${{ github.actor }}
+            password_secret: GITHUB_TOKEN
+
+    name: Publish to ${{ matrix.registry }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ${{ matrix.registry }}
+          username: ${{ matrix.username || secrets[matrix.username_secret] }}
+          password: ${{ secrets[matrix.password_secret] }}
+
+      # Emulation for the platform the runner isn't, and a builder that can
+      # build and push multi-platform images
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+
+      # The endpoint definitions (manifest.ttl and sparql/) come from the
+      # repository root, the default build context.
+      # The source label/annotation links the package to this repository on GHCR.
+      - run: |
+          docker buildx build . --push \
+            --file Containerfile \
+            --platform linux/amd64,linux/arm64 \
+            --tag "$IMAGE:latest" \
+            --label "org.opencontainers.image.source=$SOURCE" \
+            --label "org.opencontainers.image.revision=$REVISION" \
+            --annotation "index:org.opencontainers.image.source=$SOURCE" \
+            --annotation "index:org.opencontainers.image.revision=$REVISION"
+        env:
+          IMAGE: ${{ matrix.image }}
+          SOURCE: ${{ github.server_url }}/${{ github.repository }}
+          REVISION: ${{ github.sha }}

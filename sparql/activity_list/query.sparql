@@ -1,0 +1,4 @@
+BASE <https://id.volunteeringdata.io/>
+PREFIX : <https://ns.volunteeringdata.io/>
+
+SELECT * { ?activity_id a :Activity . }
