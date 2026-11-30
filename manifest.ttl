@@ -184,7 +184,7 @@ PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
             :name "Retrieve graph" ;
             :description "Gives all the triples in a single named graph." ;
             :parameter [
-                :name "graph" ;
+                :name "id" ;
                 :description "The identifier of a named graph" ;
                 :example "https://ns.volunteeringdata.io/0.1.0" ;
             ] ;

@@ -14,7 +14,7 @@ CONSTRUCT {
     ?s ?p ?o .
 }
 WHERE {
-    BIND(IRI($graph) AS ?g)
+    BIND(IRI($id) AS ?g)
     GRAPH ?g {
         ?s ?p ?o .
     }
