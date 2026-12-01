@@ -178,6 +178,17 @@ PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
             ] ;
         ],
         [
+            :path "exists" ;
+            :sparql "./sparql/exists/query.sparql"^^xsd:anyURI ;
+            :name "Resource exists" ;
+            :description "Whether a single identified thing exists in the system, that is, whether any details are attached to the identifier. Returns true or false" ;
+            :parameter [
+                :name "id" ;
+                :description "The identifier of something in the system. Can be the local part or the full URI" ;
+                :example "68f5406090268edd4a86435a" ;
+            ] ;
+        ],
+        [
             :path "graph" ;
             :sparql "./sparql/graph/query.sparql"^^xsd:anyURI ;
             :frame "./sparql/graph/frame.jsonld"^^xsd:anyURI ;

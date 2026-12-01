@@ -1,0 +1,7 @@
+BASE <https://id.volunteeringdata.io/>
+
+ASK
+WHERE {
+    BIND(IRI($id) AS ?entity)
+    ?entity ?p ?o .
+}
